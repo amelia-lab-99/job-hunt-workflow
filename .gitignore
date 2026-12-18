@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 你自己的配置和数据(绝不提交)
+config.yaml
+data/
+*.bak
+*.bak-*
+config.backup-*
+
+# 你自己的 vault 内容 —— 仓库里只保留空骨架
+JobHunt-Vault/Jobs/**
+!JobHunt-Vault/Jobs/.gitkeep
+JobHunt-Vault/Dashboards/**
+!JobHunt-Vault/Dashboards/.gitkeep
+JobHunt-Vault/Tracker.md
+JobHunt-Vault/_excluded-log.md
+JobHunt-Vault/.obsidian/
+JobHunt-Vault/Research/*.md
+JobHunt-Vault/Informational Interview/*.md
+!JobHunt-Vault/Informational Interview/Outreach-Tracker.md
+!JobHunt-Vault/Informational Interview/Cold-Message-Template.md
+!JobHunt-Vault/Informational Interview/Note-Template.md
+JobHunt-Vault/Interview Prep/0[1-9]*/**
+!JobHunt-Vault/Interview Prep/0[1-9]*/.gitkeep
+
+# 真实的申请材料和简历
+JobHunt-Vault/Applications/**
+!JobHunt-Vault/Applications/.gitkeep
+*.docx
+*.pdf

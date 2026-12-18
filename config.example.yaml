@@ -1,0 +1,175 @@
+# =============================================================================
+# Job Hunt Wizard — 搜索配置
+# 复制成 config.yaml 后按自己的情况改。带 ← 改这里 的是必须改的。
+# =============================================================================
+
+# --- 学历与资历过滤 -----------------------------------------------------------
+phd_required: true            # 只要 PhD 级岗位;不需要的话设 false
+phd_signals:                  # 描述里出现这些词 => 认为是 PhD 级
+  - "phd"
+  - "ph.d"
+  - "doctorate"
+  - "doctoral"
+
+allow_industry_postdoc: true  # 公司里的 postdoc 保留,学术 postdoc 自动丢掉
+exclude_academic: true        # 丢掉大学/医院/国家实验室等学术机构的岗位
+max_years_experience: 3       # JD 要求超过这个年限就丢掉(过滤资深岗)
+
+# 不想要的职位名关键词(命中即丢)
+exclude_title_terms:          # ← 改这里:按你的目标层级调整
+  - intern
+  - internship
+  - "research associate"
+  - technician
+  - manager
+  - director
+  - "vice president"
+  - sales
+  - marketing
+  - recruiter
+  - professor
+  - faculty
+  # --- 需要多年经验的层级 ---
+  - "principal"
+  - "distinguished"
+  - lead
+  - "head of"
+  - "associate director"
+  - "senior director"
+  # 注意:这里**不要**放领域否决词。关键词只是粗筛,看不出上下文;
+  # 真正判断「是不是我的领域」交给 jobhunt-rank 读全文。
+
+# --- 地点 ---------------------------------------------------------------------
+remote_ok: true
+locations:                    # ← 改这里:命中任一会加分
+  - "United States"
+  - "Remote"
+  - "<你想去的城市>"
+
+us_only: true                 # 只要美国岗位;不限的话设 false
+non_us_markers:
+  - "united kingdom"
+
+# --- 公司 → profile 的手动映射(可选) ------------------------------------------
+# 某些公司横跨两个方向时,强制归到某一类
+company_profile: {}
+  # examplecorp: profile_a
+
+# =============================================================================
+# PROFILES —— 你的求职方向。建议定两个,不要一个也不要五个。
+# 两个方向最好技能大部分共用、但简历故事不同。
+# =============================================================================
+profiles:
+
+  profile_a:                  # ← 改这里:换成你的方向名,如 biotech
+    # 笔记文件名的编号前缀,如 ABC → ABC-01。不填就用方向名的前三个字母
+    id_prefix: "ABC"
+    # 发给招聘网站的搜索词,也用来匹配职位名
+    queries:
+      - "<方向关键词> Scientist"
+      - "<技术名> Scientist"
+    # 强信号技能:出现在标题/描述里时大幅加分
+    must_have_any:
+      - "<你的核心技术 1>"
+      - "<你的核心技术 2>"
+    # 加分技能:小幅加分
+    nice_to_have:
+      - "<支撑技能 1>"
+      - "<支撑技能 2>"
+
+  profile_b:                  # ← 第二个方向
+    id_prefix: "XYZ"
+    queries:
+      - "<方向关键词> Scientist"
+    must_have_any:
+      - "<核心技术>"
+    nice_to_have:
+      - "<支撑技能>"
+
+# =============================================================================
+# SOURCES —— 从哪抓
+# =============================================================================
+sources:
+
+  # --- ATS 公开职位板(最精准,推荐主力) ---------------------------------------
+  # token = 公司招聘页 URL 里的那段 slug。填错会被静默跳过,不影响其他源。
+  #   Greenhouse:      boards.greenhouse.io/<token>
+  #   Lever:           jobs.lever.co/<token>
+  #   Ashby:           jobs.ashbyhq.com/<token>
+  #   Workday:         <tenant>.wd1.myworkdayjobs.com/<board>
+  #   SmartRecruiters: careers.smartrecruiters.com/<company>
+  #   BambooHR:        <subdomain>.bamboohr.com/careers
+  #   iCIMS / Pinpoint / Rippling / Eightfold 同理
+  #
+  # 这些 token 从第 01 步的公司库来:每家公司的 Career Page 链接里就有。
+  ats:
+    enabled: true
+    greenhouse:               # ← 改这里:填你自己公司库里的
+      - examplecompany
+    lever: []
+    ashby: []
+
+  # --- 聚合站(补漏用,不是主力) -----------------------------------------------
+  jobspy:
+    enabled: true
+    sites: [indeed, google]   # linkedin/glassdoor 容易被限流
+    results_per_query: 60
+    hours_old: 720            # 只要最近 30 天发布的
+    country_indeed: USA
+    location: "United States"
+
+  workday:
+    enabled: true
+    boards: []                # {tenant: ..., board: ...}
+
+  smartrecruiters:
+    enabled: true
+    companies: []
+
+  bamboohr:
+    enabled: true
+    subdomains: []
+
+  icims:
+    enabled: true
+    portals: []
+
+  pinpoint:
+    enabled: true
+    subdomains: []
+
+  rippling:
+    enabled: true
+    boards: []
+
+  eightfold:
+    enabled: true
+    boards: []
+
+  rss:
+    enabled: true
+    feeds: []                 # {name: ..., url: "https://..."}
+
+# =============================================================================
+# SCORING —— 粗筛打分。故意放宽,目的是几百条缩到几十条,宁可多留。
+# =============================================================================
+scoring:
+  weights:
+    title_query_hit: 6        # 职位名命中 queries 里的词
+    must_have: 4              # 每命中一个 must_have_any(有上限)
+    nice_to_have: 1           # 每命中一个 nice_to_have(有上限)
+    location_match: 3
+    remote_bonus: 2
+    phd_match: 4
+    recency_7d: 2             # 7 天内发布
+  caps:
+    must_have_max: 12
+    nice_to_have_max: 6
+  min_score: 9                # 低于这个分数直接丢掉
+
+# =============================================================================
+# OUTPUT
+# =============================================================================
+output:
+  vault_path: "<你的 Obsidian vault 绝对路径>/JobHunt-Vault"   # ← 改这里
+  max_jobs_per_run: 80        # 单次最多写多少条笔记(安全上限)
